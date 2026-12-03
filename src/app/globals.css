@@ -1,1 +1,56 @@
 @import "tailwindcss";
+
+@theme inline {
+  --color-canvas: var(--workspace-canvas);
+  --color-panel: var(--workspace-panel);
+  --color-sidebar: var(--workspace-sidebar);
+  --color-line: var(--workspace-line);
+  --color-ink: var(--workspace-ink);
+  --color-muted: var(--workspace-muted);
+  --color-accent: var(--workspace-accent);
+  --color-selection: var(--workspace-selection);
+  --color-favorable: var(--workspace-favorable);
+  --color-unfavorable: var(--workspace-unfavorable);
+}
+
+:root {
+  color-scheme: dark;
+  --workspace-canvas: #1c1e21;
+  --workspace-panel: #24272b;
+  --workspace-sidebar: #22252a;
+  --workspace-line: #3d424a;
+  --workspace-ink: #f3f4f6;
+  --workspace-muted: #b3bac5;
+  --workspace-accent: #afc4dd;
+  --workspace-selection: #333e4b;
+  --workspace-favorable: #91d6b0;
+  --workspace-unfavorable: #f1a1a1;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --workspace-canvas: #f4f6f9;
+  --workspace-panel: #ffffff;
+  --workspace-sidebar: #edf1f6;
+  --workspace-line: #d3dbe5;
+  --workspace-ink: #192330;
+  --workspace-muted: #4e5d70;
+  --workspace-accent: #355b85;
+  --workspace-selection: #dce7f3;
+  --workspace-favorable: #146644;
+  --workspace-unfavorable: #a82835;
+}
+
+@layer components {
+  .workspace-page {
+    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+  }
+
+  .workspace-title {
+    @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+
+  .workspace-panel {
+    @apply rounded-xl border border-line bg-panel;
+  }
+}

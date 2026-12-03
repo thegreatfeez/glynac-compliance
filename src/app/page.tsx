@@ -1,7 +1,7 @@
 export default function Home() {
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">Glynac</h1>
+    <main className="workspace-page">
+      <h1 className="workspace-title">Glynac</h1>
     </main>
   );
 }
