@@ -14,3 +14,14 @@ export type AnalyticsData = {
     metrics: AnalyticsMetric[];
     lastUpdated: Date;
 };
+
+export type ReviewTrend = {
+    month: string;
+    reviewed: number;
+    violations: number;
+}
+
+export type ViolationDistribution = {
+    rule: string;
+    count: number;
+};

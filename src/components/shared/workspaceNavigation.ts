@@ -1,5 +1,14 @@
 import { FolderClosed, LayoutDashboard, MessageSquare, Settings, ShieldCheck, UserRound, Workflow } from "lucide-react";
 
+export const adminNavigation = [
+    { label: "Overview", href: "/admin" },
+    { label: "Users", href: "/admin/users" },
+    { label: "Compliance Policies", href: "/admin/policies" },
+    { label: "System Health & Activity Log", href: "/admin/system" },
+    { label: "Feature Flags", href: "/admin/settings" },
+
+];
+
 export const workspaceNavigation = [
     {
         label: "Workspace",

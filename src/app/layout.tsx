@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Sidebar from "@/components/shared/Sidebar";
 import Header from "@/components/shared/Header";
+import { AuditLogProvider } from "@/providers/AuditLogProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
-            {children}
+            <AuditLogProvider>{children}</AuditLogProvider>
           </div>
         </div>
       </body>
