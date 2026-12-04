@@ -1,3 +1,4 @@
+import { files } from "./mockDocs";
 import type { AuditLog } from "@/types/auditLog";
 
 export const demoAdminId = "user-01";
@@ -16,3 +17,19 @@ export const mockAuditLogs: AuditLog[] = mockAuditEvents.map((event, index) => (
     id: `sample-${index + 1}`,
     timestamp: `2026-12-03T13:${String(59 - index * 3).padStart(2, "0")}:00Z`,
 }));
+
+for (const file of files) {
+    mockAuditLogs.push({
+        id: `${file.id}-uploaded`, userId: "user-02", module: "data-room",
+        resourceId: file.id, action: "uploaded", status: "success",
+        description: "Added this document to the data room.", timestamp: `${file.updatedAt}T10:00:00Z`,
+    });
+    if (file.flaggedText) {
+        mockAuditLogs.push({
+            id: `${file.id}-flagged`, userId: "user-02", module: "data-room",
+            resourceId: file.id, action: "flagged", status: "warning",
+            description: "Marked a statement for compliance review.", timestamp: `${file.updatedAt}T11:00:00Z`,
+        });
+    }
+}
+mockAuditLogs.sort((a, b) => b.timestamp.localeCompare(a.timestamp));

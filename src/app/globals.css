@@ -54,3 +54,8 @@
     @apply rounded-xl border border-line bg-panel;
   }
 }
+
+@keyframes vdr-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}

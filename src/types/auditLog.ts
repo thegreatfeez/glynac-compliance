@@ -13,7 +13,7 @@ export const auditStatusLabels = {
 
 export type AuditModule = keyof typeof auditModuleLabels;
 export type AuditStatus = keyof typeof auditStatusLabels;
-export type AuditAction = "created" | "updated" | "deleted" | "viewed" | "uploaded" | "downloaded" | "permission-changed";
+export type AuditAction = "created" | "updated" | "deleted" | "viewed" | "uploaded" | "downloaded" | "flagged" | "permission-changed";
 
 export type AuditLog = {
     id: string;
