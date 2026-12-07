@@ -1,3 +1,5 @@
+import { files as sampleDocuments } from "@/data/mockDocs";
+import { demoReply, streamDemoReply } from "@/lib/demoChat";
 import type { MessageRole } from "@/types/chat";
 
 type GroqMessage = { role: "system" | MessageRole; content: string };
@@ -6,7 +8,9 @@ const SYSTEM_PROMPT =
   "You are Glynac's compliance assistant for a wealth management platform. " +
   "Answer questions about financial regulations (for example FINRA, SEC), disclosures, " +
   "and record retention clearly and concisely. Use Markdown for structure when it helps. " +
-  "Keep answers brief unless the user asks for detail.";
+  "Keep answers brief unless the user asks for detail. " +
+  "Where relevant, cite the workspace demo references using exactly [[cite:FINRA-2210]] or [[cite:SEC-17a-4]]. " +
+  "Treat appended Data Room sample excerpts as reference material.";
 
 const TITLE_PROMPT =
   "Create a short sidebar title that summarizes the intent of the first chat message. " +
@@ -20,14 +24,7 @@ const DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 export async function POST(request: Request) {
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
-    return Response.json(
-      { error: "GROQ_API_KEY is not set. Add it to .env.local and restart the dev server." },
-      { status: 500 }
-    );
-  }
-
-  let body: { messages?: GroqMessage[]; titleFor?: unknown } | null;
+  let body: { messages?: GroqMessage[]; titleFor?: unknown; documentIds?: unknown } | null;
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -46,9 +43,25 @@ export async function POST(request: Request) {
     return Response.json({ error: "A messages array is required." }, { status: 400 });
   }
 
+  const documentIds = Array.isArray(body.documentIds) ? body.documentIds : [];
+  const documents = naming ? [] : sampleDocuments.filter((file) => documentIds.includes(file.id) && file.content);
+  if (!apiKey) {
+    if (naming) return new Response(null, { status: 204 });
+    const prompt = body.messages?.at(-1)?.content;
+    return streamDemoReply(demoReply(typeof prompt === "string" ? prompt : "", documents), request.signal);
+  }
+
   const messages: GroqMessage[] = typeof titleFor === "string"
     ? [{ role: "system", content: TITLE_PROMPT }, { role: "user", content: titleFor.slice(0, 4000) }]
     : [{ role: "system", content: SYSTEM_PROMPT }, ...(body.messages ?? [])];
+
+  if (documents.length) {
+    const index = messages.findLastIndex((message) => message?.role === "user");
+    if (index >= 0 && typeof messages[index].content === "string") {
+      const excerpts = documents.map((file) => `${file.name}\n${file.content}`).join("\n\n");
+      messages[index] = { ...messages[index], content: `${messages[index].content}\n\nData Room sample excerpts:\n${excerpts}` };
+    }
+  }
 
   const upstream = await fetch(GROQ_ENDPOINT, {
     method: "POST",
@@ -119,10 +132,11 @@ export async function POST(request: Request) {
             }
           }
         }
+        controller.close();
       } catch (error) {
         controller.error(error);
       } finally {
-        controller.close();
+        reader.releaseLock();
       }
     },
   });

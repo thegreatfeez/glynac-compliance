@@ -8,6 +8,8 @@ import { MessageFeed } from "@/components/chat/MessageFeed";
 import { ChatComposer } from "@/components/chat/ChatComposer";
 import { MessageSearch } from "@/components/chat/MessageSearch";
 import { useChatStream } from "@/hooks/useChatStream";
+import { useAuditLog } from "@/providers/AuditLogProvider";
+import { demoAdminId } from "@/data/mockAuditLogs";
 import type { Attachment } from "@/types/chat";
 
 export default function ChatPage() {
@@ -19,6 +21,7 @@ export default function ChatPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [matchIndex, setMatchIndex] = useState(0);
 
+  const { addEntry } = useAuditLog();
   useChatStream(activeThreadId);
 
   const thread = activeThreadId ? threads.find((t) => t.id === activeThreadId) : undefined;
@@ -33,20 +36,26 @@ export default function ChatPage() {
   const activeMatchId = matchingIds[matchIndex] ?? null;
 
   const send = (text: string, attachments: Attachment[] = []) => {
-    if (!activeThreadId || !text.trim()) return;
-    sendMessage(activeThreadId, text.trim(), attachments);
+    if (!activeThreadId || (!text.trim() && !attachments.length)) return;
+    sendMessage(activeThreadId, text.trim() || "Review the attached documents.", attachments);
+    addEntry({
+      module: "chat", userId: demoAdminId, action: "created", status: "success",
+      resourceId: activeThreadId, description: attachments.some((attachment) => attachment.documentId)
+        ? "Sent a chat message with a Data Room sample."
+        : "Sent a chat message.",
+    });
   };
 
   const goNext = () => setMatchIndex((index) => (matchingIds.length ? (index + 1) % matchingIds.length : 0));
   const goPrev = () => setMatchIndex((index) => (matchingIds.length ? (index - 1 + matchingIds.length) % matchingIds.length : 0));
 
   return (
-    <main className="flex h-[calc(100dvh-4rem)] min-h-0 overflow-hidden">
+    <main className="flex h-[max(36rem,calc(100dvh-4rem))] min-h-0 flex-col overflow-hidden lg:flex-row">
       <ThreadSidebar />
 
       {activeThreadId ? (
-        <section className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
             <h1 className="truncate text-sm font-semibold">{thread?.title ?? "AI Assistant"}</h1>
             <MessageSearch
               query={searchQuery}
@@ -66,7 +75,7 @@ export default function ChatPage() {
             activeMatchId={activeMatchId}
             onPrompt={send}
           />
-          <ChatComposer onSend={send} />
+          <ChatComposer key={activeThreadId} onSend={send} />
         </section>
       ) : (
         <section className="flex min-w-0 flex-1 items-center justify-center p-6">

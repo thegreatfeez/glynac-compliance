@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
+import { useFeatureFlags } from "@/store/featureFlagStore";
 import { useDocumentStore } from "@/store/documentStore";
 import { FolderTree } from "@/components/vdr/FolderTree";
 import { Breadcrumbs } from "@/components/vdr/Breadcrumbs";
@@ -20,9 +22,18 @@ import { RenameDialog } from "@/components/vdr/RenameDialog";
 type RenameTarget = { kind: "file" | "folder"; id: string };
 
 export default function DataRoomPage() {
+  return (
+    <Suspense fallback={<main className="workspace-page"><h1 className="workspace-title">Data Room</h1><p role="status" className="mt-2 text-sm text-muted">Loading documents…</p></main>}>
+      <DataRoom />
+    </Suspense>
+  );
+}
+
+function DataRoom() {
+  const linkedDocumentId = useSearchParams().get("document");
   const folders = useDocumentStore((s) => s.folders);
   const files = useDocumentStore((s) => s.files);
-  const folderId = useDocumentStore((s) => s.selectedFolderId);
+  const selectedFolderId = useDocumentStore((s) => s.selectedFolderId);
   const selectedIds = useDocumentStore((s) => s.selectedFileIds);
   const setFolder = useDocumentStore((s) => s.selectFolder);
   const toggleFile = useDocumentStore((s) => s.toggleFile);
@@ -41,11 +52,34 @@ export default function DataRoomPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
 
-  const preview = files.find((file) => file.id === previewId);
+  const previewEnabled = useFeatureFlags().find((flag) => flag.key === "document_preview")?.isEnabled ?? true;
+  const linkedDocument = files.find((file) => file.id === linkedDocumentId);
+  const folderId = linkedDocument?.folderId ?? selectedFolderId;
+  const preview = previewEnabled ? files.find((file) => file.id === (linkedDocument?.id ?? previewId)) : undefined;
+  const linkedViewId = previewEnabled ? linkedDocument?.id : undefined;
+  const lastLinkedView = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (linkedViewId && lastLinkedView.current !== linkedViewId) {
+      addEntry({
+        module: "data-room", resourceId: linkedViewId, userId: demoAdminId,
+        action: "viewed", description: "Opened the document preview.", status: "success",
+      });
+    }
+    lastLinkedView.current = linkedViewId;
+  }, [addEntry, linkedViewId]);
+
+  function clearDocumentLink() {
+    if (!linkedDocumentId) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("document");
+    window.history.replaceState(null, "", url);
+  }
   const record = (file: DocFile, action: AuditAction, description: string) =>
     addEntry({ module: "data-room", resourceId: file.id, userId: demoAdminId, action, description, status: "success" });
 
   const selectFolder = (id: string) => {
+    clearDocumentLink();
     setFolder(id);
     setQuery("");
     setPreviewId(undefined);
@@ -53,7 +87,9 @@ export default function DataRoomPage() {
 
   const openPreview = (id: string) => {
     const file = files.find((item) => item.id === id);
-    if (!file || previewId === id) return;
+    if (!previewEnabled || !file || preview?.id === id) return;
+    clearDocumentLink();
+    if (linkedDocument) setFolder(folderId);
     setPreviewId(id);
     record(file, "viewed", "Opened the document preview.");
   };
@@ -114,6 +150,7 @@ export default function DataRoomPage() {
                 selectedCount={selectedIds.length}
                 onUpload={() => setUploadOpen(true)}
               />
+              {!previewEnabled && <p role="status" className="text-sm text-muted">Document previews are disabled in Feature Flags.</p>}
               <FileExplorer
                 files={files}
                 folders={folders}
@@ -122,7 +159,8 @@ export default function DataRoomPage() {
                 sortKey={sortKey}
                 selectedIds={selectedIds}
                 onToggle={toggleFile}
-                previewId={previewId}
+                previewId={preview?.id}
+                previewEnabled={previewEnabled}
                 onPreview={openPreview}
                 onRename={(id) => setRenameTarget({ kind: "file", id })}
               />
@@ -131,6 +169,8 @@ export default function DataRoomPage() {
               <DocumentPreview
                 file={preview}
                 onClose={() => {
+                  clearDocumentLink();
+                  if (linkedDocument) setFolder(folderId);
                   setPreviewId(undefined);
                   document.getElementById(`vdr-file-${preview.id}`)?.focus();
                 }}

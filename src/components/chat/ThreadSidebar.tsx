@@ -22,7 +22,7 @@ export function ThreadSidebar() {
 
   if (collapsed) {
     return (
-      <aside className="flex w-14 shrink-0 flex-col items-center gap-2 border-r border-line bg-sidebar py-3">
+      <aside className="flex shrink-0 items-center gap-2 border-b border-line bg-sidebar p-2 lg:w-14 lg:flex-col lg:border-r lg:border-b-0 lg:py-3">
         <button
           type="button"
           onClick={toggleSidebar}
@@ -58,7 +58,7 @@ export function ThreadSidebar() {
   };
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-r border-line bg-sidebar">
+    <aside className="flex max-h-40 shrink-0 flex-col border-b border-line bg-sidebar lg:max-h-none lg:w-64 lg:border-r lg:border-b-0">
       <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-3">
         <h2 className="text-sm font-semibold">Chats</h2>
         <div className="flex items-center gap-1">
@@ -126,7 +126,7 @@ export function ThreadSidebar() {
                           {thread.pinned && <Pin size={13} className="shrink-0 text-accent" />}
                           <span className="truncate">{thread.title}</span>
                         </button>
-                        <div className="flex items-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                        <div className="flex items-center motion-safe:transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
                           <button
                             type="button"
                             onClick={() => togglePin(thread.id)}

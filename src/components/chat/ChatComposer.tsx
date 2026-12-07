@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { useDocumentStore } from "@/store/documentStore";
 import { AttachmentPicker } from "./AttachmentPicker";
 import { AttachmentChip } from "./AttachmentChip";
 import type { Attachment } from "@/types/chat";
@@ -10,6 +11,7 @@ const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES = ["pdf", "md", "txt", "json", "png", "jpg", "jpeg"];
 
 export function ChatComposer({ onSend }: { onSend: (text: string, attachments: Attachment[]) => void }) {
+  const documents = useDocumentStore((state) => state.files);
   const [text, setText] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -56,6 +58,21 @@ export function ChatComposer({ onSend }: { onSend: (text: string, attachments: A
             ))}
           </div>
         )}
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="chat-document">Attach a Data Room sample</label>
+          <select id="chat-document" value="" onChange={(event) => {
+            const file = documents.find((item) => item.id === event.target.value && item.content);
+            if (!file || !file.content || attachments.some((item) => item.documentId === file.id)) return;
+            const size = new Blob([file.content]).size;
+            setAttachments((previous) => [...previous, {
+              id: crypto.randomUUID(), name: file.name, size,
+              type: file.type, documentId: file.id,
+            }]);
+          }} className="min-h-10 max-w-full rounded-lg border border-line bg-canvas px-2 text-sm focus-visible:outline-2 focus-visible:outline-accent">
+            <option value="">Attach a Data Room sample…</option>
+            {documents.filter((file) => file.content).map((file) => <option key={file.id} value={file.id}>{file.name}</option>)}
+          </select>
+        </div>
         <div
           onDragOver={(event) => {
             event.preventDefault();
@@ -76,14 +93,15 @@ export function ChatComposer({ onSend }: { onSend: (text: string, attachments: A
             value={text}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 submit();
               }
             }}
+            aria-label="Message"
             placeholder="Ask about a compliance rule…"
             rows={1}
-            className="min-h-11 flex-1 resize-none bg-transparent py-2.5 text-sm outline-none placeholder:text-muted"
+            className="min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-sm outline-none placeholder:text-muted"
           />
           <button
             type="button"
@@ -96,7 +114,7 @@ export function ChatComposer({ onSend }: { onSend: (text: string, attachments: A
           </button>
         </div>
         <p className="mt-1.5 text-center text-[11px] text-muted">
-          Simulated assistant. Responses are mock data, not verified advice.
+          Demo workspace. Verify responses and sample citations before relying on them.
         </p>
       </div>
     </div>

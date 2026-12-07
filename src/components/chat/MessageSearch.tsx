@@ -35,6 +35,7 @@ export function MessageSearch({ query, onQuery, count, index, onPrev, onNext }: 
           </button>
         )}
       </label>
+      {query.trim() && count === 0 && <span role="status" className="text-xs text-muted">No matches</span>}
       {query && count > 0 && (
         <div className="flex items-center gap-0.5 text-xs text-muted">
           <span className="px-1 tabular-nums">

@@ -9,10 +9,20 @@ export function CitationPopover({ citation, onClose }: { citation: Citation; onC
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
-      if (ref.current && !ref.current.contains(event.target as Node)) onClose();
+      if (ref.current && !ref.current.parentElement?.contains(event.target as Node)) onClose();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        ref.current?.parentElement?.querySelector("button")?.focus();
+        onClose();
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [onClose]);
 
   return (
@@ -20,7 +30,7 @@ export function CitationPopover({ citation, onClose }: { citation: Citation; onC
       ref={ref}
       role="dialog"
       aria-label={`Reference for ${citation.source}`}
-      className="absolute left-0 top-full z-30 mt-2 w-72 rounded-xl border border-line bg-panel p-3 text-left shadow-xl"
+      className="absolute left-0 top-full z-30 mt-2 w-[min(18rem,calc(100vw-5rem))] rounded-xl border border-line bg-panel p-3 text-left shadow-xl"
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-semibold">{citation.source}</p>

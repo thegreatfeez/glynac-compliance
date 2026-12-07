@@ -36,12 +36,16 @@ export function useChatStream(threadId: string | null) {
         ? thread.messages.slice(0, index).map((m) => ({ role: m.role, content: m.content }))
         : [];
 
+    const documentIds = thread?.messages.slice(0, index).flatMap((message) =>
+      (message.attachments ?? []).flatMap((attachment) => attachment.documentId ? [attachment.documentId] : []),
+    );
+
     (async () => {
       try {
         const response = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: history }),
+          body: JSON.stringify({ messages: history, documentIds }),
           signal: controller.signal,
         });
 

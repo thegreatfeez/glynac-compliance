@@ -33,13 +33,14 @@ type Props = {
   selectedIds?: string[];
   onToggle?: (id: string) => void;
   previewId?: string;
+  previewEnabled?: boolean;
   onPreview: (id: string) => void;
   onRename?: (id: string) => void;
 };
 
 export function FileExplorer({
   files, folders, folderId, query, sortKey,
-  selectedIds = [], onToggle, onRename, previewId, onPreview,
+  selectedIds = [], onToggle, onRename, previewId, previewEnabled = true, onPreview,
 }: Props) {
   const q = query.trim().toLowerCase();
   const searching = q.length > 0;
@@ -99,9 +100,10 @@ export function FileExplorer({
             <button
               type="button"
               id={`vdr-file-${f.id}`}
+              disabled={!previewEnabled}
               aria-pressed={previewId === f.id}
               onClick={() => onPreview(f.id)}
-              className="mt-2 block min-h-10 w-full rounded-sm text-left font-medium [overflow-wrap:anywhere] hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              className="mt-2 block min-h-10 w-full rounded-sm text-left font-medium [overflow-wrap:anywhere] enabled:hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
             >
               {f.name}
             </button>

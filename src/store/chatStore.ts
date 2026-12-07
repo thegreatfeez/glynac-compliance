@@ -36,7 +36,7 @@ async function requestThreadTitle(content: string): Promise<string | undefined> 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titleFor: content }),
     });
-    if (!response.ok) return;
+    if (!response.ok || response.status === 204) return;
     const { title } = (await response.json()) as { title?: unknown };
     if (typeof title === "string" && title.trim()) return title.trim();
   } catch {

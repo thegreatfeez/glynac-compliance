@@ -7,6 +7,7 @@ export type Attachment = {
   name: string;
   size: number;
   type: string;
+  documentId?: string;
 };
 
 export type Citation = {
